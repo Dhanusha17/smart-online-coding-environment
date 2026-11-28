@@ -3,6 +3,9 @@ import axios from "axios";
 import CodeEditor from "./components/CodeEditor";
 import "./App.css";
 
+const API_BASE_URL =
+  import.meta.env.VITE_BACKEND_URL || "http://localhost:5000";
+
 const LANGUAGES = {
   python: {
     id: 71,
@@ -70,7 +73,7 @@ function App() {
     setHint("");
 
     try {
-      const response = await axios.post("http://localhost:5000/api/run", {
+      const response = await axios.post(`${API_BASE_URL}/api/run`, {
         source_code: btoa(unescape(encodeURIComponent(code))),
         language_id: LANGUAGES[language].id,
         stdin: btoa(unescape(encodeURIComponent(stdin))),
@@ -97,7 +100,7 @@ function App() {
       console.error(err);
       setOutput(
         err.response?.data?.error ||
-          "❌ Error connecting to backend. Make sure backend is running on port 5000."
+          "❌ Error connecting to backend. Check your backend URL or server status."
       );
     } finally {
       setLoadingRun(false);
@@ -121,7 +124,7 @@ function App() {
     }
 
     try {
-      const res = await axios.post("http://localhost:5000/api/explain", {
+      const res = await axios.post(`${API_BASE_URL}/api/explain`, {
         text: errorText,
         type,
         language: LANGUAGES[language].label,
@@ -132,7 +135,7 @@ function App() {
     } catch (err) {
       const msg =
         err.response?.data?.error ||
-        "❌ Could not reach backend (is it running on port 5000?).";
+        "❌ Could not reach backend server.";
       if (type === "explain") setExplanation(msg);
       else setHint(msg);
     } finally {
